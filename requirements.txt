@@ -1,0 +1,5 @@
+# Laptop / lokal (data, evaluasi Ollama, app Gradio). Training dilakukan di Colab (lihat notebook).
+gradio>=5.0
+requests>=2.31
+matplotlib>=3.8
+pandas>=2.0

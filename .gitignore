@@ -1,0 +1,10 @@
+# model besar - jangan di-commit (GitHub batas 100 MB)
+*.gguf
+*.safetensors
+*.bin
+outputs/
+eval/colab_results/lora_adapter/
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+.gradio/
