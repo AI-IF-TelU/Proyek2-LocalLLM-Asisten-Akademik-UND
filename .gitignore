@@ -8,4 +8,7 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 .gradio/
+<<<<<<< HEAD
+=======
 eval/results/quick/
+>>>>>>> 258e80a14491ab94b310ef558b7fd51ed8da55c1

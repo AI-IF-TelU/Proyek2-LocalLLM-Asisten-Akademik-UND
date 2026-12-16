@@ -1,0 +1,19 @@
+{
+  "model_name": "unsloth/Qwen2.5-1.5B-Instruct-bnb-4bit",
+  "max_seq_length": 1024,
+  "load_in_4bit": true,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.0,
+  "epochs": 3,
+  "batch_size": 4,
+  "grad_accum": 2,
+  "learning_rate": 0.0002,
+  "warmup_ratio": 0.05,
+  "weight_decay": 0.01,
+  "lr_scheduler": "cosine",
+  "seed": 3407,
+  "eval_steps": 10,
+  "gguf_quant": "q4_k_m",
+  "model_tag": "und-akademik"
+}

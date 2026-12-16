@@ -6,7 +6,10 @@ Output:
   eval/results/ollama_<model>.jsonl   -> jawaban + skor per pertanyaan
   eval/results/comparison.md          -> tabel ringkasan + contoh jawaban (tempel ke laporan)
   eval/results/comparison.png         -> grafik skor per kategori
+<<<<<<< HEAD
+=======
 Dengan --limit N, output masuk ke eval/results/quick/ supaya hasil lengkap tidak tertimpa.
+>>>>>>> 258e80a14491ab94b310ef558b7fd51ed8da55c1
 """
 import argparse
 import json
@@ -34,9 +37,15 @@ def ask(host, model, question, timeout=300):
     return r.json()["message"]["content"].strip()
 
 
+<<<<<<< HEAD
+def evaluate(host, model, test, limit=None):
+    rows = []
+    for i, ex in enumerate(test[:limit] if limit else test, 1):
+=======
 def evaluate(host, model, test, out):
     rows = []
     for i, ex in enumerate(test, 1):
+>>>>>>> 258e80a14491ab94b310ef558b7fd51ed8da55c1
         q = ex["messages"][1]["content"]
         t0 = time.time()
         a = ask(host, model, q)
@@ -46,8 +55,13 @@ def evaluate(host, model, test, out):
                      "referensi": ex["messages"][2]["content"], "keywords": ex["keywords"],
                      "skor": s, "detik": round(dt, 2)})
         print(f"[{model}] {i:>3}/{len(test)}  skor={s:.2f}  {dt:5.1f}s  {q[:60]}")
+<<<<<<< HEAD
+    RES.mkdir(parents=True, exist_ok=True)
+    with open(RES / f"ollama_{model.replace(':', '_')}.jsonl", "w", encoding="utf-8") as fh:
+=======
     out.mkdir(parents=True, exist_ok=True)
     with open(out / f"ollama_{model.replace(':', '_')}.jsonl", "w", encoding="utf-8") as fh:
+>>>>>>> 258e80a14491ab94b310ef558b7fd51ed8da55c1
         for r in rows:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
     return rows
@@ -57,7 +71,11 @@ def mean(xs):
     return sum(xs) / len(xs) if xs else 0.0
 
 
+<<<<<<< HEAD
+def report(results):
+=======
 def report(results, out):
+>>>>>>> 258e80a14491ab94b310ef558b7fd51ed8da55c1
     names = list(results)
     lines = ["# Perbandingan Sebelum vs Sesudah Fine-Tuning (Ollama)", "",
              "| Metrik | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
@@ -79,7 +97,11 @@ def report(results, out):
             r = results[n][i]
             lines += [f"- **{n}** (skor {r['skor']:.2f}): {r['jawaban'].replace(chr(10), ' ')}"]
         lines.append("")
+<<<<<<< HEAD
+    (RES / "comparison.md").write_text("\n".join(lines), encoding="utf-8")
+=======
     (out / "comparison.md").write_text("\n".join(lines), encoding="utf-8")
+>>>>>>> 258e80a14491ab94b310ef558b7fd51ed8da55c1
     print("\n".join(lines[:8]))
 
     try:
@@ -97,7 +119,11 @@ def report(results, out):
         ax.set_title("Skor per kategori (Ollama, data uji)", loc="left")
         ax.grid(axis="x", color="#e7e7e7"); ax.set_axisbelow(True)
         ax.spines[["top", "right"]].set_visible(False); ax.legend(frameon=False, loc="lower right")
+<<<<<<< HEAD
+        fig.tight_layout(); fig.savefig(RES / "comparison.png", dpi=150)
+=======
         fig.tight_layout(); fig.savefig(out / "comparison.png", dpi=150)
+>>>>>>> 258e80a14491ab94b310ef558b7fd51ed8da55c1
     except ImportError:
         pass
 
@@ -108,18 +134,25 @@ def main():
     p.add_argument("--host", default="http://localhost:11434")
     p.add_argument("--limit", type=int, default=None, help="uji cepat: hanya N pertanyaan pertama")
     a = p.parse_args()
+<<<<<<< HEAD
+=======
     if a.limit is not None and a.limit < 1:
         p.error("--limit harus minimal 1")
+>>>>>>> 258e80a14491ab94b310ef558b7fd51ed8da55c1
     test = [json.loads(l) for l in open(ROOT / "data/processed/test.jsonl", encoding="utf-8")]
     try:
         requests.get(f"{a.host}/api/tags", timeout=5).raise_for_status()
     except Exception as e:
         sys.exit(f"Ollama tidak bisa dihubungi di {a.host}. Jalankan `ollama serve` dulu. ({e})")
+<<<<<<< HEAD
+    report({m: evaluate(a.host, m, test, a.limit) for m in a.models})
+=======
     out = RES
     if a.limit is not None:
         test, out = test[:a.limit], RES / "quick"
     report({m: evaluate(a.host, m, test, out) for m in a.models}, out)
     print(f"\nHasil disimpan di {out}")
+>>>>>>> 258e80a14491ab94b310ef558b7fd51ed8da55c1
 
 
 if __name__ == "__main__":
