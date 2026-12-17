@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-Ekstrak results.zip dari Colab ke folder ini (berisi results/loss_curve.png, training_log.csv, eval_before/after.jsonl, before_after.csv).
-=======
 # Hasil Fine-Tuning di Colab (Anggota 2 – ML/Fine-Tuning Engineer)
 
 Isi folder ini adalah hasil menjalankan `notebooks/finetune_qwen_qlora_unsloth.ipynb` di Google Colab (GPU T4).
@@ -68,4 +65,3 @@ menambah contoh jenis itu di dataset.
 
 - Bandingkan `r=8` vs `r=16`, dan 2 vs 3 epoch, lalu catat loss validasi dan skor test di tabel ini.
 - Coba `Qwen2.5-3B-Instruct-bnb-4bit` jika VRAM cukup.
->>>>>>> 258e80a14491ab94b310ef558b7fd51ed8da55c1
