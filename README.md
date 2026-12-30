@@ -153,8 +153,8 @@ sequenceDiagram
 ## Langkah 1 — Siapkan Repo
 
 ```bash
-git clone https://github.com/azizanamrullah-art/TubesGenAI.git
-cd TubesGenAI
+git clone https://github.com/AI-IF-TelU/Proyek2-LocalLLM-Asisten-Akademik-UND.git
+cd Proyek2-LocalLLM-Asisten-Akademik-UND
 python -m venv .venv
 # Windows: .venv\Scripts\activate     macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
@@ -398,7 +398,7 @@ Output: `eval/results/comparison.md` (tabel + contoh jawaban) dan `eval/results/
 | Windows CMD: `'irm' is not recognized` | `irm ... \| iex` adalah perintah PowerShell, bukan CMD | Pakai installer `OllamaSetup.exe` dari ollama.com/download, lalu buka Command Prompt **baru** |
 | Windows: `Python was not found; run without arguments to install from the Microsoft Store` | alias Microsoft Store menimpa perintah `python` | Pakai launcher `py` (`py app/app.py`) atau nonaktifkan alias di Settings › Apps › Advanced app settings › App execution aliases |
 | `ModuleNotFoundError: No module named 'gradio'` padahal sudah `pip install` | `pip` dan `py` memakai instalasi Python yang berbeda | Instal lewat interpreter yang sama: `py -m pip install -r requirements.txt`, lalu `py app/app.py` |
-| Jawaban fine-tuned salah angka atau memuat karakter aneh (mis. kata Mandarin) | model 1,5B + kuantisasi q4_k_m, angka antar pasal mirip tertukar | Wajar pada model kecil. Mitigasi: tambah data/parafrase pada kategori lemah, naikkan epoch atau rank, turunkan `temperature` |
+| Jawaban fine-tuned salah angka atau memuat karakter aneh (mis. kata Mandarin) | model 1,5B + kuantisasi q4_k_m, angka antar pasal mirip tertukar | Aplikasi Gradio otomatis menolak token non-Latin dan menggantinya dengan kandidat berikutnya; di `ollama run` langsung masih bisa muncul. Angka yang tertukar wajar pada model kecil. Mitigasi: tambah data/parafrase pada kategori lemah, naikkan epoch atau rank, turunkan `temperature` |
 
 ---
 

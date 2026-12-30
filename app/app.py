@@ -9,13 +9,15 @@ Jalankan:
 import json
 import os
 import time
+import unicodedata
 
 import gradio as gr
 import requests
 
-HOST = os.environ.get("OLLAMA_HOST_URL", "http://localhost:11434")
+HOST = os.environ.get("OLLAMA_HOST_URL", "http://127.0.0.1:11434")  # "localhost" lambat ~2 dtk di Windows (coba IPv6 dulu)
 BASE_MODEL = os.environ.get("BASE_MODEL", "und-base")
 FT_MODEL = os.environ.get("FT_MODEL", "und-akademik")
+MAX_REPAIRS = 10  # batas penggantian token non-Latin per jawaban
 
 # (label chip, pertanyaan)
 IN_DOMAIN = [
@@ -131,6 +133,7 @@ button[role="tab"][aria-selected="true"] {{color: {BLUE} !important;}}
 
 /* ---------- Answer cards ---------- */
 .card {{border-radius: 20px !important; padding: 18px 20px !important; border-width: 2px !important;}}
+.card > * {{flex-grow: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important;}}  /* jawaban pendek tetap rata atas */
 .card-before {{background: #FAFAF7 !important; border-color: #E5E2DA !important;}}
 .card-after  {{background: #FFFFFF !important; border-color: {GREEN} !important; box-shadow: 0 6px 0 {GREEN_SOFT} !important;}}
 .card-head {{display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;}}
@@ -174,22 +177,77 @@ def pill_wait(text):
     return f'<span class="pill pill-wait"><span class="spin"></span>{text}</span>'
 
 
+def first_foreign(text):
+    """Indeks karakter non-Latin pertama (Mandarin, Jepang, Arab, dll.), atau -1 bila bersih."""
+    for i, c in enumerate(text):
+        if ord(c) < 0x250:
+            continue
+        if ("\u3000" <= c <= "\u303f" or "\uff00" <= c <= "\uffef" or c == "\ufffd"
+                or (c.isalpha() and "LATIN" not in unicodedata.name(c, ""))):
+            return i
+    return -1
+
+
+def _messages(question, prefix):
+    msgs = [{"role": "user", "content": question}]
+    if prefix:  # pesan assistant terakhir = jawaban parsial yang dilanjutkan model
+        msgs.append({"role": "assistant", "content": prefix})
+    return msgs
+
+
+def next_clean_token(model, question, prefix):
+    """Token berikutnya yang paling mungkin menurut model, selain token non-Latin."""
+    r = requests.post(f"{HOST}/api/chat", timeout=300, json={
+        "model": model, "stream": False, "logprobs": True, "top_logprobs": 20,
+        "messages": _messages(question, prefix),
+        "options": {"temperature": 0, "num_predict": 1},
+    })
+    r.raise_for_status()
+    for step in r.json().get("logprobs") or []:
+        for cand in step.get("top_logprobs") or []:
+            token = cand["token"]
+            if token.startswith("<|"):  # token akhir jawaban
+                return ""
+            if token and first_foreign(token) < 0:
+                return token
+    return ""
+
+
 def stream_chat(model, question):
-    """Generator: mengembalikan teks jawaban yang terus bertambah (streaming)."""
-    with requests.post(f"{HOST}/api/chat", stream=True, timeout=300, json={
-        "model": model, "stream": True,
-        "messages": [{"role": "user", "content": question}],
-    }) as r:
-        r.raise_for_status()
-        text = ""
-        for line in r.iter_lines():
-            if not line:
-                continue
-            chunk = json.loads(line)
-            text += chunk.get("message", {}).get("content", "")
-            yield text
-            if chunk.get("done"):
-                break
+    """Generator: mengembalikan teks jawaban yang terus bertambah (streaming).
+
+    Qwen2.5 kadang menyisipkan token Mandarin (mis. "paket\u5fc5\u4fee"). Begitu muncul, streaming
+    dihentikan, token itu diganti kandidat Latin terbaik dari model, lalu jawaban dilanjutkan.
+    """
+    text = ""
+    for _ in range(MAX_REPAIRS + 1):
+        foreign = False
+        with requests.post(f"{HOST}/api/chat", stream=True, timeout=300, json={
+            "model": model, "stream": True, "messages": _messages(question, text),
+        }) as r:
+            r.raise_for_status()
+            for line in r.iter_lines():
+                if not line:
+                    continue
+                chunk = json.loads(line)
+                piece = chunk.get("message", {}).get("content", "")
+                cut = first_foreign(piece)
+                if cut >= 0:
+                    text += piece[:cut]
+                    foreign = True
+                    break
+                text += piece
+                yield text
+                if chunk.get("done"):
+                    break
+        if not foreign:
+            return
+        token = next_clean_token(model, question, text)
+        if not token:
+            break
+        text += token
+        yield text
+    yield text
 
 
 def compare(question):
